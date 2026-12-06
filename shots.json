@@ -1,0 +1,6 @@
+[
+  { "name": "1-flight.jpg", "query": "?shot=flight" },
+  { "name": "2-chart.jpg", "query": "?shot=chart" },
+  { "name": "3-discovery.jpg", "query": "?shot=discovery" },
+  { "name": "4-station.jpg", "query": "?shot=station" }
+]
