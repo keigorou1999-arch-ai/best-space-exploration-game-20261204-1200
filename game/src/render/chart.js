@@ -4,7 +4,7 @@
 import { COLORS, FONTS, WORLD } from '../config.js';
 import { KINDS } from '../kinds.js';
 import { findBody } from '../sector.js';
-import { estimateRoute, formatBearing, formatDistance } from '../route.js';
+import { estimateRoute, legHome, formatBearing, formatDistance } from '../route.js';
 import { chartedShare } from '../fog.js';
 import { sensorRange } from '../ship.js';
 import { label, panel, rgba, serif, text } from './draw-utils.js';
@@ -149,7 +149,10 @@ function drawBearings(ctx, game, P, f) {
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(c.x, c.y, 20, 0, Math.PI * 2); ctx.stroke();
-    label(ctx, 'signal source · fixed', c.x, c.y - 26, '#a7e2d2', 'center');
+    // Keep the fix label inside the chart: near the right edge it hangs to the left of the rings.
+    const edge = f.ox + WORLD.width * f.s;
+    const nearEdge = c.x + 80 > edge;
+    label(ctx, 'signal source · fixed', nearEdge ? c.x + 20 : c.x, c.y + 38, '#a7e2d2', nearEdge ? 'right' : 'center');
   }
 }
 
@@ -188,12 +191,19 @@ function drawChartSidebar(ctx, game, view) {
     };
     opt(route.cruise, `cruise ${route.cruise.speed}`, y + 94);
     opt(route.fast, `fast ${route.fast.speed}`, y + 116);
-    y += 140;
+    // Then home: the fuel the tug would have left after a cruise leg, against the cruise back to a station.
+    const home = legHome(game, game.waypoint.x, game.waypoint.y);
+    const spare = Math.floor(game.ship.fuel) - route.cruise.fuel - home.fuel;
+    label(ctx, 'home leg', x + 14, y + 138, COLORS.dim);
+    text(ctx, `${home.fuel} fuel`, x + 120, y + 138, FONTS.mono, COLORS.amber);
+    text(ctx, spare >= 0 ? `${spare} spare` : 'short', x + w - 14, y + 138, FONTS.mono, spare >= 0 ? COLORS.teal : COLORS.rose, 'right');
+    text(ctx, `cruise there, then back to ${home.station.name}`, x + 14, y + 158, FONTS.small, 'rgba(233, 220, 192, 0.6)');
+    y += 180;
   } else {
     text(ctx, 'Click the chart to plot a leg.', x + 14, y + 14, FONTS.small, COLORS.dim);
     y += 34;
   }
-  const legend = [['#cfe0e6', 'ice · gas: skim fuel'], ['#5aa6c8', 'ocean world: 90 data'], [COLORS.gold, 'lattice fragment'], ['#9a9a94', 'derelict hull'], [COLORS.amber, 'station']];
+  const legend = [['#cfe0e6', 'ice · gas: skim fuel'], ['#5aa6c8', 'ocean world: 90 data'], [COLORS.gold, 'lattice fragment'], ['#9a9a94', 'derelict hull'], [COLORS.amber, 'station'], ['#6a5a8a', 'nebula: 60% scan reach, finds ×1.5']];
   legend.forEach(([color, name], i) => {
     ctx.fillStyle = color;
     ctx.fillRect(x + 14, y + 8 + i * 20, 8, 8);

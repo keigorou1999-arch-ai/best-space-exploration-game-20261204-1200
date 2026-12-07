@@ -46,7 +46,7 @@ export const UPGRADES = [
 
 export const COLORS = {
   space: '#070b16',
-  panel: 'rgba(11, 17, 32, 0.82)',
+  panel: 'rgba(11, 17, 32, 0.95)',
   rule: 'rgba(233, 220, 192, 0.26)',
   cream: '#e9dcc0',
   dim: '#958f7f',

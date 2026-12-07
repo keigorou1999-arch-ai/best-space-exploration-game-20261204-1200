@@ -76,7 +76,7 @@ function stageFlight(game) {
   game.waypoint = { x: next.x, y: next.y, bodyId: next.id };
   game.scan = { bodyId: 's0p1', progress: 0.64 };
   game.waves = [{ x: ship.x, y: ship.y, age: 0.45, bodyId: 's0p1' }, { x: ship.x, y: ship.y, age: 1.0, bodyId: 's0p1' }];
-  game.camera = { x: 2040, y: 2630, zoom: 0.92 };
+  game.camera = { x: 2070, y: 2660, zoom: 1.25 };
   game.time = 3.3;
 }
 

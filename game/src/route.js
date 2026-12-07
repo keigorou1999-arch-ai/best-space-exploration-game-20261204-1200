@@ -21,6 +21,16 @@ export function estimateRoute(game, x, y) {
   return { distance, bearing: bearingDegrees(ship.x, ship.y, x, y), cruise, fast };
 }
 
+/** The leg back from (x, y) to the nearest station at cruise: can the tug still get home after this one? */
+export function legHome(game, x, y) {
+  let best = null, bestD = Infinity;
+  for (const station of game.sector.stations) {
+    const d = Math.hypot(station.x - x, station.y - y);
+    if (d < bestD) { best = station; bestD = d; }
+  }
+  return { station: best, ...leg(bestD, CRUISE.slow, game.upgrades, false) };
+}
+
 /** Compass bearing from one point to another: 0° is up the chart, clockwise. */
 export function bearingDegrees(fromX, fromY, toX, toY) {
   const deg = (Math.atan2(toX - fromX, -(toY - fromY)) * 180) / Math.PI;

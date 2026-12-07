@@ -194,5 +194,10 @@ function drawPrompt(ctx, game, view) {
 
 function drawKeyStrip(ctx, view) {
   const keys = 'W thrust · A D turn · S retro · Shift boost · E scan · R skim · F dock · M chart · click target';
-  text(ctx, keys, 324, view.h - 14, FONTS.small, 'rgba(233, 220, 192, 0.45)');
+  // A dark strip under the key line, so a site label drifting past never prints on top of it.
+  ctx.font = FONTS.small;
+  const width = ctx.measureText(keys).width;
+  ctx.fillStyle = COLORS.panel;
+  ctx.fillRect(316, view.h - 30, width + 16, 24);
+  text(ctx, keys, 324, view.h - 14, FONTS.small, 'rgba(233, 220, 192, 0.6)');
 }
